@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOICE CORE — Radial 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%237fe0d0' stroke-width='2'/%3E%3Cpath d='M16 6l4 10-4 10-4-10z' fill='%237fe0d0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+  .tuner {
+    position: fixed;
+    top: 96px;
+    right: 26px;
+    z-index: 10;
+    width: 216px;
+    padding: 12px 14px;
+    background: rgba(6, 16, 32, 0.55);
+    border: 1px solid rgba(93, 195, 255, 0.25);
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: var(--mono);
+    color: var(--dim);
+  }
+  .tuner-title {
+    margin: 0 0 10px;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--faint);
+  }
+  .tuner label {
+    display: grid;
+    grid-template-columns: 62px 1fr 42px;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    margin-bottom: 8px;
+  }
+  .tuner input[type="range"] {
+    width: 100%;
+    accent-color: var(--teal);
+  }
+  .tuner .tv {
+    text-align: right;
+    color: var(--teal);
+    font-size: 10px;
+  }
+  .tuner button {
+    margin-top: 2px;
+    width: 100%;
+    padding: 5px 0;
+    background: none;
+    border: 1px solid rgba(93, 195, 255, 0.25);
+    border-radius: 6px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+  }
+  .tuner button:hover { color: var(--teal); border-color: var(--teal); }
+  @media (max-width: 900px) { .tuner { display: none; } }
+</style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="hud">
+    <div class="hud-corner tl"></div>
+    <div class="hud-corner tr"></div>
+    <div class="hud-corner bl"></div>
+    <div class="hud-corner br"></div>
+
+    <header class="masthead">
+      <p class="eyebrow" id="sys-line">SYS.3D&nbsp;/&nbsp;JA-JP&nbsp;/&nbsp;IDLE</p>
+      <h1>Voice<em>Core</em></h1>
+      <p class="status" id="status">standby</p>
+      <nav class="proto-nav">
+        <a class="proto-link" href="index.html">&#9668; instrument</a>
+        <a class="proto-link" href="vision.html">spatial</a>
+        <a class="proto-link" href="wave.html">wave</a>
+        <a class="proto-link" href="blueprint.html">blueprint &#9658;</a>
+      </nav>
+    </header>
+
+    <main class="console">
+      <div class="console-input">
+        <span class="prompt">&gt;</span>
+        <textarea id="text-input" rows="1" placeholder="読み上げるテキストを入力…">こんにちは。私はジャービス。音声認識コアが起動しました。</textarea>
+      </div>
+
+      <div class="scope">
+        <canvas id="wave" width="600" height="40"></canvas>
+        <span class="scope-readout" id="level-readout">LVL 000</span>
+      </div>
+
+      <div class="controls">
+        <button id="btn-speak" class="ctl">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-.77-3.29-2.5-4.03v8.05c1.73-.74 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <span data-active-label="読み上げ中…">読み上げ</span>
+        </button>
+        <button id="btn-mic" class="ctl">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+          <span data-active-label="聴音中…">マイク入力</span>
+        </button>
+        <button id="btn-stop" class="ctl ctl-quiet">
+          <span>停止</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <aside class="tuner" aria-label="カメラ調整">
+    <p class="tuner-title">CAMERA&nbsp;TUNER</p>
+    <label>周回速度
+      <input type="range" id="tn-speed" min="0" max="34" step="0.5">
+      <span class="tv" id="tv-speed"></span>
+    </label>
+    <label>仰角
+      <input type="range" id="tn-elev" min="5" max="80" step="1">
+      <span class="tv" id="tv-elev"></span>
+    </label>
+    <label>揺らぎ
+      <input type="range" id="tn-sway" min="0" max="20" step="1">
+      <span class="tv" id="tv-sway"></span>
+    </label>
+    <label>距離
+      <input type="range" id="tn-dist" min="28" max="70" step="1">
+      <span class="tv" id="tv-dist"></span>
+    </label>
+    <button id="tn-reset">RESET</button>
+  </aside>
+
+  <script type="module" src="radial.js"></script>
+</body>
+</html>
