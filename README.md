@@ -3,6 +3,8 @@
 音声(読み上げ / マイク入力)に反応して発光・膨張するサイバーチックなUIプロトタイプ集。
 依存ライブラリなしの静的ページ(Three.jsのみ `vendor/` に同梱)。
 
+**Live demo:** https://0sa0sa.github.io/jarvis-ui/(おすすめ: [radial 3D](https://0sa0sa.github.io/jarvis-ui/radial.html))
+
 ## 起動
 
 ```sh
