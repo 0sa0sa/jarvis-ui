@@ -1,0 +1,16 @@
+/* Arc Reactor variant — overrides layered on top of style.css. */
+
+#gl3d {
+  position: fixed;
+  inset: 0;
+  display: block;
+  background: #020306;
+}
+
+.masthead h1 {
+  text-shadow: 0 0 26px rgba(231, 195, 131, 0.28), 0 0 44px rgba(127, 224, 208, 0.18);
+}
+
+.status.active {
+  text-shadow: 0 0 16px rgba(231, 195, 131, 0.75);
+}
